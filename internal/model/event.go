@@ -25,12 +25,13 @@ var EventParticipants = map[int][]int{
 
 // Event .
 type Event struct {
-	mode int
+	Name string
+	Mode int
 }
 
 // NewEvent .
 func NewEvent(mode int) *Event {
 	return &Event{
-		mode: mode,
+		Mode: mode,
 	}
 }

@@ -16,6 +16,11 @@ Open (source) Foosball Web App.
 
 ## Development
 
+Run locally:
+```bash
+./scripts/run.sh
+```
+
 ## License
 
 MIT License. (c) David Zhang, 2022.
