@@ -1,0 +1,16 @@
+{
+  "name": "open-foos-vercel",
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": "https://github.com/crispgm/open-foos",
+  "author": "David Zhang",
+  "license": "MIT",
+  "dependencies": {
+    "vercel": "^23.1.2"
+  },
+  "scripts": {
+    "setup": "yarn vercel login && yarn vercel link",
+    "deploy": "yarn vercel deploy",
+    "start": "yarn vercel dev"
+  }
+}
