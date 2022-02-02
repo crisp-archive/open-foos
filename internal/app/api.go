@@ -9,7 +9,7 @@ import (
 )
 
 // global logger
-var glogger = util.NewLogger()
+var glogger = infra.NewLogger()
 
 // LoadRoutes returns all routes
 func LoadRoutes(r *gin.Engine) {
