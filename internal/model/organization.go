@@ -120,10 +120,10 @@ func (m *Model) ListOrganization(params ListOrganizationParams) ([]Organization,
 	err = query.
 		Where("id > ?", params.StartFrom).
 		Limit(params.PageSize).
-		Take(&organizations).
+		Find(&organizations).
 		Error
 	if err == nil && len(organizations) > 0 {
-		pagination.NextFrom = organizations[len(organizations)-1].ID
+		pagination.NextFrom = organizations[0].ID
 	}
 	return organizations, pagination, err
 }
