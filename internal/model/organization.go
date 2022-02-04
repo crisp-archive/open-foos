@@ -95,9 +95,8 @@ func (m *Model) DeleteOrganization(params DeleteOrganizationParams) error {
 
 // ListOrganizationParams .
 type ListOrganizationParams struct {
-	UserID    uint `binding:"-"`
-	StartFrom uint `binding:"required,gte=0" form:"startFrom"`
-	PageSize  int  `binding:"required,oneof=10 20 50" form:"pageSize"`
+	PaginationParams
+	UserID uint `binding:"-"`
 }
 
 // ListOrganization .

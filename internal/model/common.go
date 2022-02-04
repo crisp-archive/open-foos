@@ -15,3 +15,8 @@ type Pagination struct {
 	StartFrom uint  `json:"startFrom"`
 	NextFrom  uint  `json:"nextFrom"`
 }
+
+type PaginationParams struct {
+	StartFrom uint `binding:"gte=0" form:"startFrom"`
+	PageSize  int  `binding:"required,oneof=10 20 50" form:"pageSize"`
+}

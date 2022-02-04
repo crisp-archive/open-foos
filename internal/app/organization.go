@@ -14,11 +14,8 @@ func ListOrganization(wr *WebRequest) {
 		wr.Response.Message = err.Error()
 		return
 	}
-	m := model.Model{
-		DB: wr.db,
-	}
 	params.UserID = wr.user.ID
-	organizations, pagination, err := m.ListOrganization(params)
+	organizations, pagination, err := model.NewModel(wr.db).ListOrganization(params)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return
@@ -35,13 +32,10 @@ func CreateOrganization(wr *WebRequest) {
 		wr.Response.Message = err.Error()
 		return
 	}
-	m := model.Model{
-		DB: wr.db,
-	}
 	organization.CreatedBy = wr.user.ID
 	organization.Owner = wr.user.ID
 	organization.Status = model.OrganizationStatusOK
-	err = m.CreateOrganization(&organization)
+	err = model.NewModel(wr.db).CreateOrganization(&organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return
@@ -63,10 +57,7 @@ func UpdateOrganization(wr *WebRequest) {
 	}
 	organization.ID = uint(organizationID)
 	organization.UserID = wr.user.ID
-	m := model.Model{
-		DB: wr.db,
-	}
-	updatedOrganization, err := m.UpdateOrganization(organization)
+	updatedOrganization, err := model.NewModel(wr.db).UpdateOrganization(organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return
@@ -80,13 +71,10 @@ func DeleteOrganization(wr *WebRequest) {
 	if organizationID <= 0 || err != nil {
 		wr.Response.Message = "Invalid Organization ID"
 	}
-	m := model.Model{
-		DB: wr.db,
-	}
 	var organization model.DeleteOrganizationParams
 	organization.ID = uint(organizationID)
 	organization.UserID = wr.user.ID
-	err = m.DeleteOrganization(organization)
+	err = model.NewModel(wr.db).DeleteOrganization(organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return
