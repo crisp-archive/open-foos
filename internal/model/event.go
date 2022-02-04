@@ -1,5 +1,7 @@
 package model
 
+import "gorm.io/gorm"
+
 // Participants types
 const (
 	Single = iota + 1
@@ -25,13 +27,17 @@ var EventParticipants = map[int][]int{
 
 // Event .
 type Event struct {
-	Name string
-	Mode int
-}
+	gorm.Model
 
-// NewEvent .
-func NewEvent(mode int) *Event {
-	return &Event{
-		Mode: mode,
-	}
+	Status         uint8 `gorm:"status;not null" json:"status"`
+	Owner          uint  `gorm:"owner;not null;index" json:"owner"`
+	CreatedBy      uint  `gorm:"created_by;not null" json:"createdBy"`
+	OrganizationID uint  `gorm:"organization_id;not null" json:"organizationId"` // if it's set, the event is on behalf of an organization
+
+	Name         string `gorm:"name;not null" json:"name"`
+	Introduction string `gorm:"introduction;not null" json:"introduction"`
+	Location     string `gorm:"location;not null" json:"location"`
+
+	GameMode        uint16 `gorm:"mode;not null" json:"gameMode"`
+	ParticipantType uint8  `gorm:"participant_type;not null" json:"participantType"`
 }

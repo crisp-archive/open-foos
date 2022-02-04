@@ -8,13 +8,13 @@ import (
 type Organization struct {
 	gorm.Model
 
-	Status       uint8  `gorm:"status;not null"`
-	Owner        uint   `gorm:"owner;not null;index"`
-	CreatedBy    uint   `gorm:"created_by;not null"`
-	Name         string `gorm:"name;not null" validate:"required,min=2"`
-	Introduction string `gorm:"introduction;not null"`
-	Location     string `gorm:"location;not null"`
-	Language     string `gorm:"language;not null"`
+	Status       uint8  `gorm:"status;not null" json:"status"`
+	Owner        uint   `gorm:"owner;not null;index" json:"owner"`
+	CreatedBy    uint   `gorm:"created_by;not null" json:"createdBy"`
+	Name         string `gorm:"name;not null" validate:"required,min=2" json:"name"`
+	Introduction string `gorm:"introduction;not null" json:"introduction"`
+	Location     string `gorm:"location;not null" json:"location"`
+	Language     string `gorm:"language;not null" json:"language"`
 }
 
 // UpdateOrganizationParams organization fields that available for update
@@ -96,8 +96,8 @@ func (m *Model) DeleteOrganization(params DeleteOrganizationParams) error {
 // ListOrganizationParams .
 type ListOrganizationParams struct {
 	UserID    uint
-	StartFrom uint `validate:"required,gte=0" form:"start_from"`
-	PageSize  int  `validate:"required,oneof=10 20 50" form:"page_size"`
+	StartFrom uint `validate:"required,gte=0" form:"startFrom"`
+	PageSize  int  `validate:"required,oneof=10 20 50" form:"pageSize"`
 }
 
 // ListOrganization .

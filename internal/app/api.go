@@ -54,9 +54,9 @@ type WebRequest struct {
 
 // WebResponse .
 type WebResponse struct {
-	Message    string            `json:"Message,omitempty"`
-	Data       interface{}       `json:"Data,omitempty"`
-	Pagination *model.Pagination `json:"Pagination,omitempty"`
+	Message    string            `json:"message,omitempty"`
+	Data       interface{}       `json:"data,omitempty"`
+	Pagination *model.Pagination `json:"pagination,omitempty"`
 }
 
 // WebHandler .
@@ -69,7 +69,7 @@ func (app *Application) GinWrap(wh WebHandler) gin.HandlerFunc {
 			c:      c,
 			db:     app.db,
 			logger: app.logger,
-			user: &SessionUser{
+			user: &model.SessionUser{
 				ID:   123,
 				Name: "test",
 			},

@@ -16,6 +16,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		panic(err)
 	}
 	router := gin.Default()
+	gin.SetMode(gin.ReleaseMode)
 	appl.LoadRoutes(router)
 	router.ServeHTTP(w, r)
 }

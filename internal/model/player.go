@@ -1,8 +1,6 @@
 package model
 
 import (
-	"time"
-
 	"gorm.io/gorm"
 )
 
@@ -16,15 +14,15 @@ type Player struct {
 	Organizations []Organization
 }
 
-// StatData statistics data
-type StatData struct {
+// PlayerStat statistics data of a player
+type PlayerStat struct {
 	gorm.Model
 
-	PlayerID int64
-	Played   int
-	Won      int
-	Draw     int
-	Lost     int
-	WinRate  float32
-	ELORank  float64
+	PlayerID uint    `json:"playerID"`
+	Played   int     `json:"played"`
+	Won      int     `json:"won"`
+	Draw     int     `json:"draw"`
+	Lost     int     `json:"lost"`
+	WinRate  float32 `json:"winRate"`
+	ELORank  float64 `json:"eloRank"`
 }
