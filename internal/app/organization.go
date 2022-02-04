@@ -12,6 +12,7 @@ func ListOrganization(wr *WebRequest) {
 	err := wr.c.BindQuery(&params)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
 	m := model.Model{
 		DB: wr.db,
@@ -20,6 +21,7 @@ func ListOrganization(wr *WebRequest) {
 	organizations, pagination, err := m.ListOrganization(params)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
 	wr.Response.Data = organizations
 	wr.Response.Pagination = pagination
@@ -31,6 +33,7 @@ func CreateOrganization(wr *WebRequest) {
 	err := wr.c.BindJSON(&organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
 	m := model.Model{
 		DB: wr.db,
@@ -41,6 +44,7 @@ func CreateOrganization(wr *WebRequest) {
 	err = m.CreateOrganization(&organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
 	wr.Response.Data = organization
 }
@@ -50,6 +54,7 @@ func UpdateOrganization(wr *WebRequest) {
 	organizationID, err := strconv.Atoi(wr.c.Param("id"))
 	if organizationID <= 0 || err != nil {
 		wr.Response.Message = "Invalid Organization ID"
+		return
 	}
 	var organization model.UpdateOrganizationParams
 	err = wr.c.BindJSON(&organization)
@@ -64,6 +69,7 @@ func UpdateOrganization(wr *WebRequest) {
 	updatedOrganization, err := m.UpdateOrganization(organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
 	wr.Response.Data = updatedOrganization
 }
@@ -83,5 +89,6 @@ func DeleteOrganization(wr *WebRequest) {
 	err = m.DeleteOrganization(organization)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
 }

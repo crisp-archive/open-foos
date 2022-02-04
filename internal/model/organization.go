@@ -11,7 +11,7 @@ type Organization struct {
 	Status       uint8  `gorm:"status;not null" json:"status"`
 	Owner        uint   `gorm:"owner;not null;index" json:"owner"`
 	CreatedBy    uint   `gorm:"created_by;not null" json:"createdBy"`
-	Name         string `gorm:"name;not null" validate:"required,min=2" json:"name"`
+	Name         string `gorm:"name;not null" binding:"required,min=2" json:"name"`
 	Introduction string `gorm:"introduction;not null" json:"introduction"`
 	Location     string `gorm:"location;not null" json:"location"`
 	Language     string `gorm:"language;not null" json:"language"`
@@ -95,9 +95,9 @@ func (m *Model) DeleteOrganization(params DeleteOrganizationParams) error {
 
 // ListOrganizationParams .
 type ListOrganizationParams struct {
-	UserID    uint
-	StartFrom uint `validate:"required,gte=0" form:"startFrom"`
-	PageSize  int  `validate:"required,oneof=10 20 50" form:"pageSize"`
+	UserID    uint `binding:"-"`
+	StartFrom uint `binding:"required,gte=0" form:"startFrom"`
+	PageSize  int  `binding:"required,oneof=10 20 50" form:"pageSize"`
 }
 
 // ListOrganization .
