@@ -26,8 +26,8 @@ type DBConf struct {
 	Pass     string `yaml:"pass"`
 }
 
-// LoadFrom loads conf from path
-func LoadFrom(path string) (*Conf, error) {
+// LoadConf loads conf from path
+func LoadConf(path string) (*Conf, error) {
 	yamlFile, err := ioutil.ReadFile(path)
 	if err != nil {
 		return nil, err

@@ -4,7 +4,6 @@ import (
 	"flag"
 
 	"github.com/crispgm/open-foos/internal/app"
-	"github.com/crispgm/open-foos/internal/infra"
 	"github.com/gin-gonic/gin"
 )
 
@@ -20,12 +19,15 @@ func main() {
 	flag.StringVar(&path, "conf", defaultPath, "Conf Path")
 	flag.Parse()
 
-	conf, err := infra.LoadFrom(path)
+	var appl app.Application
+	var err error
+	err = appl.Init(path)
 	if err != nil {
 		panic(err)
 	}
 	r := gin.Default()
-	app.LoadRoutes(r)
+	appl.LoadRoutes(r)
+	conf := appl.Conf()
 	if len(conf.HTTP.Port) != 0 {
 		port = conf.HTTP.Port
 	}
