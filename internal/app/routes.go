@@ -18,6 +18,14 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 		org.DELETE("/:id", app.GinWrap(DeleteOrganization))
 	}
 
+	r.GET("/players", app.GinWrap(ListPlayer))
+	player := r.Group("/player")
+	{
+		player.POST("/", app.GinWrap(CreatePlayer))
+		player.POST("/:id", app.GinWrap(UpdatePlayer))
+		player.DELETE("/:id", app.GinWrap(DeletePlayer))
+	}
+
 	r.GET("/events", app.GinWrap(ListEvent))
 	trn := r.Group("/event")
 	{

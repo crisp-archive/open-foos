@@ -50,7 +50,7 @@ type Event struct {
 
 // CreateEvent .
 func (m *Model) CreateEvent(event *Event) error {
-	// check organization and user
+	// TODO: check organization and user
 	if event.OrganizationID > 0 {
 	}
 	result := m.DB.Create(&event)
