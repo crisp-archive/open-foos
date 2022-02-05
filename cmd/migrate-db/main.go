@@ -28,7 +28,10 @@ func main() {
 		panic(err)
 	}
 	err = db.Set("gorm:table_options", "ENGINE=InnoDB").
-		AutoMigrate(&model.Organization{})
+		AutoMigrate(
+			&model.Organization{},
+			&model.Event{},
+		)
 	if err != nil {
 		panic(err)
 	}
