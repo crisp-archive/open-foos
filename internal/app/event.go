@@ -78,10 +78,10 @@ func DeleteEvent(wr *WebRequest) {
 		wr.Response.Message = "Invalid Event ID"
 		return
 	}
-	var event model.DeleteEventParams
-	event.ID = uint(eventID)
-	event.UserID = wr.user.ID
-	err = model.NewModel(wr.db).DeleteEvent(event)
+	var params model.DeleteEventParams
+	params.ID = uint(eventID)
+	params.UserID = wr.user.ID
+	err = model.NewModel(wr.db).DeleteEvent(params)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return

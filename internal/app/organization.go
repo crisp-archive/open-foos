@@ -73,10 +73,10 @@ func DeleteOrganization(wr *WebRequest) {
 		wr.Response.Message = "Invalid Organization ID"
 		return
 	}
-	var organization model.DeleteOrganizationParams
-	organization.ID = uint(organizationID)
-	organization.UserID = wr.user.ID
-	err = model.NewModel(wr.db).DeleteOrganization(organization)
+	var params model.DeleteOrganizationParams
+	params.ID = uint(organizationID)
+	params.UserID = wr.user.ID
+	err = model.NewModel(wr.db).DeleteOrganization(params)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return

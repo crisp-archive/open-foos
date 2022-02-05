@@ -15,6 +15,8 @@ type Organization struct {
 	Introduction string `gorm:"introduction;not null" json:"introduction"`
 	Location     string `gorm:"location;not null" json:"location"`
 	Language     string `gorm:"language;not null" json:"language"`
+
+	Players []Player
 }
 
 // Organization Status
