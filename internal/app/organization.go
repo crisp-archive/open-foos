@@ -50,14 +50,15 @@ func UpdateOrganization(wr *WebRequest) {
 		wr.Response.Message = "Invalid Organization ID"
 		return
 	}
-	var organization model.UpdateOrganizationParams
-	err = wr.c.BindJSON(&organization)
+	var params model.UpdateOrganizationParams
+	err = wr.c.BindJSON(&params)
 	if err != nil {
 		wr.Response.Message = err.Error()
+		return
 	}
-	organization.ID = uint(organizationID)
-	organization.UserID = wr.user.ID
-	updatedOrganization, err := model.NewModel(wr.db).UpdateOrganization(organization)
+	params.ID = uint(organizationID)
+	params.UserID = wr.user.ID
+	updatedOrganization, err := model.NewModel(wr.db).UpdateOrganization(params)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return
@@ -70,6 +71,7 @@ func DeleteOrganization(wr *WebRequest) {
 	organizationID, err := strconv.Atoi(wr.c.Param("id"))
 	if organizationID <= 0 || err != nil {
 		wr.Response.Message = "Invalid Organization ID"
+		return
 	}
 	var organization model.DeleteOrganizationParams
 	organization.ID = uint(organizationID)

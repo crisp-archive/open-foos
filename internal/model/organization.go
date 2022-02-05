@@ -17,16 +17,6 @@ type Organization struct {
 	Language     string `gorm:"language;not null" json:"language"`
 }
 
-// UpdateOrganizationParams organization fields that available for update
-type UpdateOrganizationParams struct {
-	ID           uint
-	UserID       uint
-	Name         string
-	Introduction string
-	Location     string
-	Language     string
-}
-
 // Organization Status
 const (
 	OrganizationStatusOK = iota + 1
@@ -37,6 +27,16 @@ const (
 func (m *Model) CreateOrganization(organization *Organization) error {
 	result := m.DB.Create(&organization)
 	return result.Error
+}
+
+// UpdateOrganizationParams organization fields that available for update
+type UpdateOrganizationParams struct {
+	ID           uint
+	UserID       uint
+	Name         string `binding:"required,min=2"`
+	Introduction string
+	Location     string
+	Language     string
 }
 
 // UpdateOrganization .
@@ -66,7 +66,7 @@ func (m *Model) UpdateOrganization(params UpdateOrganizationParams) (*Organizati
 	return &updatedOrganization, err
 }
 
-// DeleteOrganizationParams organization fields that available for delete
+// DeleteOrganizationParams .
 type DeleteOrganizationParams struct {
 	ID     uint
 	UserID uint
