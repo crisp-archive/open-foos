@@ -11,7 +11,7 @@ import (
 func Handler(w http.ResponseWriter, r *http.Request) {
 	var appl app.Application
 	var err error
-	err = appl.Init("./conf/prod.yaml")
+	err = appl.Init("../conf/prod.yaml")
 	if err != nil {
 		panic(err)
 	}
