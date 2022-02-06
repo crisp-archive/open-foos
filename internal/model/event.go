@@ -22,7 +22,7 @@ const (
 
 // EventParticipants pairs
 var EventParticipants = map[uint16][]uint8{
-	MonsterDYP: {DrawYourPartner},
+	MonsterDYP: {Single},
 }
 
 // EventStatus
@@ -53,6 +53,8 @@ type Event struct {
 	GoalsToWin   uint16 `binding:"required,min=1,max=10" gorm:"goals_to_win" json:"goalsToWin"`
 	PointForWin  uint16 `binding:"required" gorm:"point_for_win" json:"pointForWin"`
 	PointForDraw uint16 `gorm:"point_for_draw" json:"pointForDraw"` // if it is set to zero, it means no point for draw
+
+	Players []Player
 }
 
 // Event Game Types

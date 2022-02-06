@@ -24,6 +24,13 @@ Permissions are needed for that.
 - Public: public event which all visitors could see what happened. And the result will be counted in to organization dashboard.
 - Private: private event such as training session or something else. The result will either be counted or just leave it there.
 
+#### Game Concepts
+
+- Rounds: some modes of game (e.g. MonsterDYP, Swiss System, Rounds, and etc.) have rounds. A round of games should be played to get a leaderboard. But for other modes (e.g. Elimination), a round is like elimination progress, such as 1/8 finals, semi-finals and so on.
+- Matches: a round may contain several matches between two teams (either single or double).
+- Sets: a set of plays of a match. You should have won more plays in a limit set, e.g., Bo1, Bo3, Bo5 and even more.
+- Plays: the basic game play between two opponents.
+
 ### Players and Statistics
 
 Every player has a variety of statistics, which is shown on his profile.
