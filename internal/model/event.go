@@ -38,15 +38,28 @@ type Event struct {
 	Status         uint8 `gorm:"status;not null" json:"status"`
 	Owner          uint  `gorm:"owner;not null;index" json:"owner"`
 	CreatedBy      uint  `gorm:"created_by;not null" json:"createdBy"`
-	OrganizationID uint  `gorm:"organization_id;not null" json:"organizationId"` // if it's set, the event is on behalf of an organization
+	OrganizationID uint  `gorm:"organization_id;not null;index" json:"organizationId"` // if it's set, the event is on behalf of an organization
 
-	Name         string `gorm:"name;not null" binding:"required,min=2" json:"name"`
-	Introduction string `gorm:"introduction;not null" json:"introduction"`
-	Location     string `gorm:"location;not null" json:"location"`
+	Name         string `binding:"required,min=2,max=128" gorm:"name;size:128;not null" json:"name"`
+	Introduction string `binding:"max=128" gorm:"introduction;size:128;not null" json:"introduction"`
+	Location     string `binding:"max=256" gorm:"location;size:256;not null" json:"location"`
 
-	GameMode        uint16 `gorm:"mode;not null" binding:"required" json:"gameMode,string"`
-	ParticipantType uint8  `gorm:"participant_type;not null" binding:"required" json:"participantType,string"`
+	GameMode        uint16 `binding:"required,oneof=4" gorm:"game_mode;not null" json:"gameMode,string"`
+	GameType        uint8  `binding:"required,oneof=1 2" gorm:"game_type;not null" json:"gameType,string"`
+	ParticipantType uint8  `binding:"required,oneof=1 2 3" gorm:"participant_type;not null" json:"participantType,string"`
+
+	NumOfTable   uint16 `binding:"required,min=1,max=128" gorm:"num_of_table" json:"numOfTable"`
+	NumOfSets    uint16 `binding:"required,oneof=1 3 5 7 9 11 13 15" gorm:"num_of_sets" json:"numOfSets"` // odd number only
+	GoalsToWin   uint16 `binding:"required,min=1,max=10" gorm:"goals_to_win" json:"goalsToWin"`
+	PointForWin  uint16 `binding:"required" gorm:"point_for_win" json:"pointForWin"`
+	PointForDraw uint16 `gorm:"point_for_draw" json:"pointForDraw"` // if it is set to zero, it means no point for draw
 }
+
+// Event Game Types
+const (
+	EventGameTypePublic = iota + 1
+	EventGameTypePrivate
+)
 
 // CreateEvent .
 func (m *Model) CreateEvent(event *Event) error {
@@ -75,8 +88,8 @@ type UpdateEventParams struct {
 	ID           uint
 	UserID       uint
 	Name         string `binding:"required,min=2"`
-	Introduction string
-	Location     string
+	Introduction string `binding:"max=128"`
+	Location     string `binding:"max=256"`
 }
 
 // UpdateEvent .

@@ -1,6 +1,6 @@
 lua << EOF
 require('go').setup({
-  tags_options = {},
+  tags_options = {'-sort'},
   tags_transform = 'camelcase',
 })
 EOF

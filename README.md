@@ -14,8 +14,6 @@ Open (source) Foosball Web App.
 
 - [Design Doc](/docs/design.md)
 
-### Plan
-
 ## Getting Started
 
 Dependencies:
@@ -34,6 +32,12 @@ Run locally:
 ```bash
 ./scripts/run.sh
 ```
+
+## Plan
+
+- [ ] MVP with only MonsterDYP support.
+- [ ] User system and get deployed.
+- [ ] Competition ready.
 
 ## License
 

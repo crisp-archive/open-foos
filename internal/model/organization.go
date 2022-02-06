@@ -11,10 +11,10 @@ type Organization struct {
 	Status       uint8  `gorm:"status;not null" json:"status"`
 	Owner        uint   `gorm:"owner;not null;index" json:"owner"`
 	CreatedBy    uint   `gorm:"created_by;not null" json:"createdBy"`
-	Name         string `gorm:"name;not null" binding:"required,min=2" json:"name"`
-	Introduction string `gorm:"introduction;not null" json:"introduction"`
-	Location     string `gorm:"location;not null" json:"location"`
-	Language     string `gorm:"language;not null" json:"language"`
+	Name         string `binding:"required,min=2,max=128" gorm:"name;size:128;not null" json:"name"`
+	Introduction string `binding:"max=128" gorm:"introduction;size:128;not null" json:"introduction"`
+	Location     string `binding:"max=256" gorm:"location;size:256;not null" json:"location"`
+	Language     string `binding:"max=32" gorm:"language;size:256;not null" json:"language"`
 
 	Players []Player
 }
@@ -36,9 +36,9 @@ type UpdateOrganizationParams struct {
 	ID           uint
 	UserID       uint
 	Name         string `binding:"required,min=2"`
-	Introduction string
-	Location     string
-	Language     string
+	Introduction string `binding:"required,max=128"`
+	Location     string `binding:"required,max=256"`
+	Language     string `binding:"required,max=32"`
 }
 
 // UpdateOrganization .

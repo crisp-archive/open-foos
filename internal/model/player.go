@@ -9,16 +9,16 @@ type Player struct {
 	gorm.Model
 
 	CreatedBy      uint  `gorm:"created_by;not null" json:"createdBy"`
-	OrganizationID uint  `gorm:"organization_id;not null" binding:"required" json:"organizationId"`
+	OrganizationID uint  `binding:"required,gt=1" gorm:"organization_id;not null" json:"organizationId"`
 	Status         uint8 `gorm:"status;not null" json:"status"`
 
-	Email       string `gorm:"email;unique;not null;" binding:"required,email" json:"email" form:"email"`
-	FirstName   string `gorm:"first_name;not null" binding:"required" json:"firstName" form:"firstName"`
-	LastName    string `gorm:"last_name;not null" binding:"required" json:"lastName" form:"lastName"`
-	NickName    string `gorm:"nick_name;not null" json:"nickName" form:"nickName"`
-	Nationality string `gorm:"nationality;not null" json:"nationality" form:"nationality"`
-	Location    string `gorm:"location;not null" json:"location"`
-	Position    uint8  `gorm:"position;not null" binding:"required,oneof=1 2 3" json:"position" form:"position"`
+	Email       string `binding:"required,email" form:"email" gorm:"email;unique;size:128;not null;" json:"email"`
+	FirstName   string `binding:"required,min=1,max=32" form:"firstName" gorm:"first_name;size:32;not null" json:"firstName"`
+	LastName    string `binding:"required,min=1,max=32" form:"lastName" gorm:"last_name;size:32;not null" json:"lastName"`
+	NickName    string `binding:"max=32" form:"nickName" gorm:"nick_name;size:32;not null" json:"nickName"`
+	Nationality string `binding:"max=32" form:"nationality" gorm:"nationality;size:32;not null" json:"nationality"`
+	Location    string `binding:"max=256" form:"location" gorm:"location;size:256;not null" json:"location"`
+	Position    uint8  `binding:"required,oneof=1 2 3" form:"position" gorm:"position;not null" json:"position"`
 
 	Stats []PlayerStat
 }
@@ -55,11 +55,11 @@ type UpdatePlayerParams struct {
 	UserID         uint
 	OrganizationID uint   `binding:"required" json:"organizationID"`
 	Email          string `binding:"required" json:"email"`
-	FirstName      string `binding:"required" json:"firstName"`
-	LastName       string `binding:"required" json:"lastName"`
-	NickName       string `json:"nickName"`
-	Nationality    string `json:"nationality"`
-	Location       string `json:"location"`
+	FirstName      string `binding:"required,min=1,max=32" json:"firstName"`
+	LastName       string `binding:"required,min=1,max=32" json:"lastName"`
+	NickName       string `binding:"max=32" json:"nickName"`
+	Nationality    string `binding:"max=32" json:"nationality"`
+	Location       string `binding:"max=256" json:"location"`
 	Position       uint8  `binding:"required,oneof=1 2 3" json:"position"`
 }
 
