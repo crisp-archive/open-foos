@@ -1,6 +1,7 @@
 package control
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/crispgm/open-foos/internal/model"
@@ -142,15 +143,38 @@ func TestBalanceGroups(t *testing.T) {
 	}
 }
 
-func TestMonsterDYPNextWithPos(t *testing.T) {
+func TestMonsterDYPWithPos(t *testing.T) {
 	g := newMonsterDYP()
 	g.extra.RespectPosition = true
+	g.event.NumOfTable = 1
 	for i := 0; i < 10; i++ {
-		m := g.getNextMatches()
-		t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2)
-		g.play(m.HomeTeam, m.AwayTeam)
+		r, err := g.NextRound()
+		assert.NoError(t, err)
+		assert.Equal(t, r.Name, fmt.Sprintf("Round #%d", i+1))
+		t.Log(r.Name)
+		for _, m := range r.Matches {
+			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
+		}
 	}
 	for p, d := range g.activePlayerData {
-		t.Log(p, d.Played, d.Weight, d.PlayedAsFront, d.PlayedAsBack)
+		t.Log("ID:", p, "p:", d.Played, "w:", d.Weight, "f:", d.PlayedAsFront, "b:", d.PlayedAsBack)
+	}
+}
+
+func TestMonsterDYPWithPosMultipleTable(t *testing.T) {
+	g := newMonsterDYP()
+	g.extra.RespectPosition = true
+	g.event.NumOfTable = 2
+	for i := 0; i < 10; i++ {
+		r, err := g.NextRound()
+		assert.NoError(t, err)
+		assert.Equal(t, r.Name, fmt.Sprintf("Round #%d", i+1))
+		t.Log(r.Name)
+		for _, m := range r.Matches {
+			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
+		}
+	}
+	for p, d := range g.activePlayerData {
+		t.Log("ID:", p, "p:", d.Played, "w:", d.Weight, "f:", d.PlayedAsFront, "b:", d.PlayedAsBack)
 	}
 }

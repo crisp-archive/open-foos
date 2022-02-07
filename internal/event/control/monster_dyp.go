@@ -26,6 +26,8 @@ type MonsterDYP struct {
 
 	leaderboard model.Leaderboard
 	playerStats map[uint]model.PlayerStat
+
+	debug bool
 }
 
 // MonsterDYPSettings .
@@ -83,7 +85,9 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 
 	// get matches
 	for i := 0; i < numOfMatches; i++ {
-		round.Matches = append(round.Matches, g.getNextMatches())
+		match := g.getNextMatches()
+		round.Matches = append(round.Matches, match)
+		g.play(match.HomeTeam, match.AwayTeam)
 	}
 
 	// assign tables
@@ -171,11 +175,13 @@ func (g *MonsterDYP) pickPlayers(players []model.Player) (model.Player, model.Pl
 		}
 		return false
 	})
-	var weights []string
-	for _, p := range players {
-		weights = append(weights, fmt.Sprintf("%d", g.activePlayerData[p.ID].Weight))
+	if g.debug {
+		var weights []string
+		for _, p := range players {
+			weights = append(weights, fmt.Sprintf("%d", g.activePlayerData[p.ID].Weight))
+		}
+		fmt.Println(strings.Join(weights, ","))
 	}
-	fmt.Println(strings.Join(weights, ","))
 	return players[0], players[1]
 }
 
