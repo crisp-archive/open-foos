@@ -10,9 +10,8 @@ import (
 type Controller interface {
 	// New game
 	// - event: basic info
-	// - data: game specific data
-	New(event model.Event, data interface{})
-
+	// - extra: game specific data
+	New(event model.Event, extra interface{})
 	Load(eventID uint)
 	// Next round
 	// for multiple rounds events (e.g. MonsterDYP), it will generate next round with multiple matches.
