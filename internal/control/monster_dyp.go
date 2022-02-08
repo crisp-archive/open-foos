@@ -2,6 +2,7 @@ package control
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"sort"
@@ -15,9 +16,9 @@ import (
 type MonsterDYP struct {
 	ctx context.Context
 
-	event   model.Event
-	players []model.Player
-	extra   MonsterDYPSettings
+	event    model.Event
+	players  []model.Player
+	settings MonsterDYPSettings
 
 	curRound         uint
 	rounds           []model.Round
@@ -47,12 +48,14 @@ type MonsterDYPPlayerData struct {
 }
 
 // New create a new game context
-func (g *MonsterDYP) New(event model.Event, extra interface{}) {
+func (g *MonsterDYP) New(event model.Event) error {
 	g.event = event
-	var ok bool
-	g.extra, ok = extra.(MonsterDYPSettings)
-	if !ok {
+	var settings MonsterDYPSettings
+	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &settings)
+	if err != nil {
+		// TODO: log
 	}
+	g.settings = settings
 
 	g.activePlayers = g.event.Players
 	g.activePlayerData = make(map[uint]MonsterDYPPlayerData)
@@ -65,6 +68,18 @@ func (g *MonsterDYP) New(event model.Event, extra interface{}) {
 	g.curRound = 0
 	g.playerStats = make(map[uint]model.PlayerStat)
 	rand.Seed(time.Now().UnixNano())
+
+	return nil
+}
+
+// Reload reload event data for settings' or players' changes
+func (g *MonsterDYP) Reload(event model.Event) {
+	var settings MonsterDYPSettings
+	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &settings)
+	if err != nil {
+		// TODO: log
+	}
+	g.settings = settings
 }
 
 // NextRound get next round
@@ -113,7 +128,7 @@ func (g *MonsterDYP) shufflePlayers() {
 func (g *MonsterDYP) getNextMatches() model.Match {
 	var match model.Match
 	// find players
-	if g.extra.RespectPosition {
+	if g.settings.RespectPosition {
 		// group with roles
 		var almightyPlayers []model.Player
 		var frontPlayers []model.Player

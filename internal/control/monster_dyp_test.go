@@ -65,7 +65,7 @@ func newMonsterDYP() MonsterDYP {
 		Name:    "test",
 		Players: players,
 	}
-	g.New(event, nil)
+	g.New(event)
 	return g
 }
 
@@ -145,7 +145,7 @@ func TestBalanceGroups(t *testing.T) {
 
 func TestMonsterDYPWithPos(t *testing.T) {
 	g := newMonsterDYP()
-	g.extra.RespectPosition = true
+	g.settings.RespectPosition = true
 	g.event.NumOfTable = 1
 	for i := 0; i < 10; i++ {
 		r, err := g.NextRound()
@@ -163,7 +163,7 @@ func TestMonsterDYPWithPos(t *testing.T) {
 
 func TestMonsterDYPWithPosMultipleTable(t *testing.T) {
 	g := newMonsterDYP()
-	g.extra.RespectPosition = true
+	g.settings.RespectPosition = true
 	g.event.NumOfTable = 2
 	for i := 0; i < 10; i++ {
 		r, err := g.NextRound()
