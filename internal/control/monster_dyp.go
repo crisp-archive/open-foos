@@ -77,13 +77,16 @@ func (g *MonsterDYP) New(event model.Event) error {
 }
 
 // Reload reload event data for settings' or players' changes
-func (g *MonsterDYP) Reload(event model.Event) {
+func (g *MonsterDYP) Reload(event model.Event) error {
 	var settings MonsterDYPSettings
 	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &settings)
 	if err != nil {
 		// TODO: log
 	}
 	g.settings = settings
+
+	// TODO: load game data
+	return nil
 }
 
 // NextRound get next round
@@ -98,6 +101,7 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 	g.curRound++
 	round := model.Round{
 		Name:    fmt.Sprintf("Round #%d", g.curRound),
+		Round:   g.curRound,
 		Matches: []model.Match{},
 	}
 	// TODO: CreateRound()
@@ -254,4 +258,17 @@ func (g *MonsterDYP) play(t1, t2 model.Team) {
 		data.PlayedWith[t1p2]++
 		g.activePlayerData[t2p2] = data
 	}
+}
+
+// SubmitResult .
+func (g *MonsterDYP) SubmitResult(match *model.Match) {
+}
+
+// Statistics of the event
+func (g *MonsterDYP) Statistics() (model.Leaderboard, map[uint]model.PlayerStat) {
+	return g.leaderboard, g.playerStats
+}
+
+// Finish .
+func (g *MonsterDYP) Finish() {
 }

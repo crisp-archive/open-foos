@@ -9,7 +9,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func newMonsterDYP() MonsterDYP {
+func newMonsterDYP() *MonsterDYP {
 	var g MonsterDYP
 	players := []model.Player{
 		{
@@ -66,7 +66,7 @@ func newMonsterDYP() MonsterDYP {
 		Players: players,
 	}
 	g.New(event)
-	return g
+	return &g
 }
 
 func TestNewMonsterDYP(t *testing.T) {
