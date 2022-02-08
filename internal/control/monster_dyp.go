@@ -7,6 +7,7 @@ import (
 	"math/rand"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/crispgm/open-foos/internal/model"
@@ -14,7 +15,8 @@ import (
 
 // MonsterDYP implements MonsterDYP game
 type MonsterDYP struct {
-	ctx context.Context
+	ctx  context.Context
+	lock sync.RWMutex
 
 	event    model.Event
 	players  []model.Player
@@ -57,6 +59,8 @@ func (g *MonsterDYP) New(event model.Event) error {
 	}
 	g.settings = settings
 
+	g.lock.RLock()
+	defer g.lock.RUnlock()
 	g.activePlayers = g.event.Players
 	g.activePlayerData = make(map[uint]MonsterDYPPlayerData)
 	for _, p := range g.activePlayers {
@@ -96,7 +100,7 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 		Name:    fmt.Sprintf("Round #%d", g.curRound),
 		Matches: []model.Match{},
 	}
-	// TODO: real create round with model
+	// TODO: CreateRound()
 
 	// get matches
 	for i := 0; i < numOfMatches; i++ {
@@ -113,7 +117,7 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 
 	g.rounds = append(g.rounds, round)
 
-	// TODO: save them all
+	// TODO: round.Save()
 	return &round, nil
 }
 
@@ -168,7 +172,7 @@ func canRespectPosition(all, front, back int) bool {
 	return all+front >= back && all+back >= front
 }
 
-func (MonsterDYP) balanceGroups(all, f, b []model.Player) (front []model.Player, back []model.Player) {
+func (g *MonsterDYP) balanceGroups(all, f, b []model.Player) (front []model.Player, back []model.Player) {
 	front = append(front, f...)
 	back = append(back, b...)
 	groupSize := (len(all) + len(f) + len(b)) / 2
@@ -201,7 +205,9 @@ func (g *MonsterDYP) pickPlayers(players []model.Player) (model.Player, model.Pl
 }
 
 func (g *MonsterDYP) play(t1, t2 model.Team) {
-	// TODO: locks
+	g.lock.RLock()
+	defer g.lock.RUnlock()
+
 	t1p1 := t1.Player1
 	t1p2 := t1.Player2
 	t2p1 := t2.Player1
