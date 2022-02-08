@@ -104,8 +104,11 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 
 	// get matches
 	for i := 0; i < numOfMatches; i++ {
-		match := g.getNextMatches()
-		round.Matches = append(round.Matches, match)
+		match := g.getNextMatch()
+		if match == nil {
+			continue
+		}
+		round.Matches = append(round.Matches, *match)
 		g.play(match.HomeTeam, match.AwayTeam)
 	}
 
@@ -129,8 +132,7 @@ func (g *MonsterDYP) shufflePlayers() {
 
 // Assigning Rules
 // 1. Try to respect player roles (All/Front/Back).
-func (g *MonsterDYP) getNextMatches() model.Match {
-	var match model.Match
+func (g *MonsterDYP) getNextMatch() *model.Match {
 	// find players
 	if g.settings.RespectPosition {
 		// group with roles
@@ -148,24 +150,32 @@ func (g *MonsterDYP) getNextMatches() model.Match {
 		}
 		// firstly, check whether it's available for respecting roles
 		if canRespectPosition(len(almightyPlayers), len(frontPlayers), len(backPlayers)) {
-			// balancing balance
-			fronts, backs := g.balanceGroups(almightyPlayers, frontPlayers, backPlayers)
-			// pick the least weight and good sequence player of each position
-			p1, p3 := g.pickPlayers(fronts)
-			p2, p4 := g.pickPlayers(backs)
-			match.HomeTeam = model.Team{
-				Player1: p1.ID,
-				Player2: p2.ID,
-			}
-			match.AwayTeam = model.Team{
-				Player1: p3.ID,
-				Player2: p4.ID,
-			}
+			match := g.balanceAndPick(almightyPlayers, frontPlayers, backPlayers)
 			return match
 		}
 	}
 	// random pick players to make them player against each other with average times
+	match := g.balanceAndPick(g.activePlayers, []model.Player{}, []model.Player{})
 	return match
+}
+
+func (g *MonsterDYP) balanceAndPick(all, f, b []model.Player) *model.Match {
+	// balancing balance
+	fronts, backs := g.balanceGroups(all, f, b)
+	// pick the least weight and good sequence player of each position
+	p1, p3 := g.pickPlayers(fronts)
+	p2, p4 := g.pickPlayers(backs)
+	match := model.Match{
+		HomeTeam: model.Team{
+			Player1: p1.ID,
+			Player2: p2.ID,
+		},
+		AwayTeam: model.Team{
+			Player1: p3.ID,
+			Player2: p4.ID,
+		},
+	}
+	return &match
 }
 
 func canRespectPosition(all, front, back int) bool {

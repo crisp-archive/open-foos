@@ -161,6 +161,23 @@ func TestMonsterDYPWithPos(t *testing.T) {
 	}
 }
 
+func TestMonsterDYPWithoutPos(t *testing.T) {
+	g := newMonsterDYP()
+	g.event.NumOfTable = 1
+	for i := 0; i < 10; i++ {
+		r, err := g.NextRound()
+		assert.NoError(t, err)
+		assert.Equal(t, r.Name, fmt.Sprintf("Round #%d", i+1))
+		t.Log(r.Name)
+		for _, m := range r.Matches {
+			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
+		}
+	}
+	for p, d := range g.activePlayerData {
+		t.Log("ID:", p, "p:", d.Played, "w:", d.Weight, "f:", d.PlayedAsFront, "b:", d.PlayedAsBack)
+	}
+}
+
 func TestMonsterDYPWithPosMultipleTable(t *testing.T) {
 	g := newMonsterDYP()
 	g.settings.RespectPosition = true
