@@ -9,7 +9,7 @@ const (
 	DrawYourPartner // Single person to join double
 )
 
-// Event types
+// Event Modes
 const (
 	SwissSystem uint16 = iota + 1
 	RoundRobin
@@ -54,7 +54,12 @@ type Event struct {
 	PointForWin  uint16 `binding:"required" gorm:"point_for_win" json:"pointForWin"`
 	PointForDraw uint16 `gorm:"point_for_draw" json:"pointForDraw"` // if it is set to zero, it means no point for draw
 
-	Players []Player
+	ModeSpecificSettings string `gorm:"mode_specific_settings;type:text"`
+
+	EventPlayers []EventPlayer
+	Rounds       []Round
+	Data         []EventData
+	Leaderboard  Leaderboard
 }
 
 // Event Game Types
