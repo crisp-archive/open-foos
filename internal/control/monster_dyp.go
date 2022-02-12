@@ -280,10 +280,6 @@ func (g *MonsterDYP) play(t1, t2 model.Team) {
 	}
 }
 
-// SubmitResult .
-func (g *MonsterDYP) SubmitResult(match *model.Match) {
-}
-
 // Statistics of the event
 func (g *MonsterDYP) Statistics() (model.Leaderboard, map[uint]model.PlayerStat) {
 	return g.leaderboard, g.playerStats

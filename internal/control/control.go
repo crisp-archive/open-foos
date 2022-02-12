@@ -8,21 +8,17 @@ import (
 
 // Controller game controller interface
 type Controller interface {
-	// New game
-	// - event: basic info
-	// - extra: game specific data
-	New(event model.Event) error
-	Reload(event model.Event) error
+	// Load a game
+	// Whenever it's created new or updated
+	Load(event model.Event) error
 	// Next round
 	// for multiple rounds events (e.g. MonsterDYP), it will generate next round with multiple matches.
 	// for other events (elimination), it generates next stage.
 	NextRound() (*model.Round, error)
-	// Submit result
-	// This will update in-game data
-	SubmitResult(match *model.Match)
 	// Real-time statistics
 	Statistics() (model.Leaderboard, map[uint]model.PlayerStat)
 	// Finish game
+	// Final leaderboard and report
 	Finish()
 }
 
@@ -30,3 +26,13 @@ type Controller interface {
 var (
 	ErrNotEnoughPlayers = errors.New("not enough players")
 )
+
+// NewController .
+func NewController(mode uint16) Controller {
+	switch mode {
+	case model.MonsterDYP:
+		return &MonsterDYP{}
+	}
+
+	return nil
+}
