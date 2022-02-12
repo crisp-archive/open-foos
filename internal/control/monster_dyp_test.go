@@ -43,7 +43,6 @@ func newMonsterDYP() *MonsterDYP {
 		ModeSpecificSettings: string(b),
 		EventPlayers:         players,
 	}
-	g.debug = true
 	g.dryRun = true
 	g.Load(event)
 	return &g
@@ -99,6 +98,22 @@ func TestMonsterDYPWithPos(t *testing.T) {
 		r, err := g.NextRound()
 		assert.NoError(t, err)
 		assert.Equal(t, r.Name, fmt.Sprintf("Round #%d", i+1))
+		t.Log(r.Name)
+		for _, m := range r.Matches {
+			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
+		}
+	}
+	// have some player changes
+	newPlayer := newEventPlayer(7, model.PlayerPositionFront)
+	g.activePlayers = append(g.activePlayers, newPlayer)
+	var data MonsterDYPPlayerData
+	data.Weight = g.playerData[1].Weight
+	data.PlayedWith = make(map[uint]uint)
+	g.playerData[newPlayer.ID] = data
+	for i := 0; i < 5; i++ {
+		r, err := g.NextRound()
+		assert.NoError(t, err)
+		assert.Equal(t, r.Name, fmt.Sprintf("Round #%d", i+11))
 		t.Log(r.Name)
 		for _, m := range r.Matches {
 			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)

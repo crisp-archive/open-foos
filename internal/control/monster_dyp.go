@@ -113,13 +113,6 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 		Round:   g.curRound,
 		Matches: []model.Match{},
 	}
-	// create a round
-	if !g.dryRun {
-		err := g.m.CreateRound(&round)
-		if err != nil {
-			return nil, err
-		}
-	}
 
 	// get matches
 	for i := 0; i < numOfMatches; i++ {
@@ -141,7 +134,10 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 
 	// save round
 	if !g.dryRun {
-		err := g.m.DB.Save(&round).Error
+		err := g.m.CreateRound(&round)
+		if err != nil {
+			return nil, err
+		}
 		return &round, err
 	}
 
