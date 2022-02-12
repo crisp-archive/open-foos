@@ -9,7 +9,7 @@ const (
 	DrawYourPartner // Single person to join double
 )
 
-// Event types
+// Event Modes
 const (
 	SwissSystem uint16 = iota + 1
 	RoundRobin
@@ -56,7 +56,10 @@ type Event struct {
 
 	ModeSpecificSettings string `gorm:"mode_specific_settings;type:text"`
 
-	Players []Player
+	EventPlayers []EventPlayer
+	Rounds       []Round
+	Data         []EventData
+	Leaderboard  Leaderboard
 }
 
 // Event Game Types

@@ -1,6 +1,7 @@
 package control
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 
@@ -9,73 +10,55 @@ import (
 	"gorm.io/gorm"
 )
 
+func newEventPlayer(id uint, pos uint8) model.EventPlayer {
+	return model.EventPlayer{
+		Model: gorm.Model{
+			ID: id,
+		},
+		Status: model.EventPlayerStatusOK,
+		Player: model.Player{
+			Model: gorm.Model{
+				ID: id,
+			},
+			FirstName: "Player",
+			LastName:  fmt.Sprintf("%d", id),
+			Position:  pos,
+		},
+	}
+}
+
 func newMonsterDYP() *MonsterDYP {
 	var g MonsterDYP
-	players := []model.Player{
-		{
-			Model: gorm.Model{
-				ID: 1,
-			},
-			FirstName: "Player",
-			LastName:  "1",
-			Position:  model.PlayerPositionAll,
-		},
-		{
-			Model: gorm.Model{
-				ID: 2,
-			},
-			FirstName: "Player",
-			LastName:  "2",
-			Position:  model.PlayerPositionAll,
-		},
-		{
-			Model: gorm.Model{
-				ID: 3,
-			},
-			FirstName: "Player",
-			LastName:  "3",
-			Position:  model.PlayerPositionAll,
-		},
-		{
-			Model: gorm.Model{
-				ID: 4,
-			},
-			FirstName: "Player",
-			LastName:  "4",
-			Position:  model.PlayerPositionFront,
-		},
-		{
-			Model: gorm.Model{
-				ID: 5,
-			},
-			FirstName: "Player",
-			LastName:  "5",
-			Position:  model.PlayerPositionBack,
-		},
-		{
-			Model: gorm.Model{
-				ID: 6,
-			},
-			FirstName: "Player",
-			LastName:  "6",
-			Position:  model.PlayerPositionBack,
-		},
+	players := []model.EventPlayer{
+		newEventPlayer(1, model.PlayerPositionAll),
+		newEventPlayer(2, model.PlayerPositionAll),
+		newEventPlayer(3, model.PlayerPositionAll),
+		newEventPlayer(4, model.PlayerPositionFront),
+		newEventPlayer(5, model.PlayerPositionBack),
+		newEventPlayer(6, model.PlayerPositionBack),
 	}
+	b, _ := json.Marshal(MonsterDYPSettings{})
 	event := model.Event{
-		Name:    "test",
-		Players: players,
+		Name:                 "test",
+		ModeSpecificSettings: string(b),
+		EventPlayers:         players,
 	}
-	g.New(event)
+	g.debug = true
+	g.dryRun = true
+	g.Load(event)
 	return &g
 }
 
 func TestNewMonsterDYP(t *testing.T) {
 	g := newMonsterDYP()
 	assert.Equal(t, "test", g.event.Name)
-	assert.Len(t, g.event.Players, len(g.players))
+	assert.Equal(t, g.curRound, uint(0))
+	assert.Len(t, g.event.EventPlayers, len(g.players))
 	assert.Len(t, g.activePlayers, len(g.players))
-	// should shuffle
-	t.Log(g.activePlayers)
+	// should shuffle with random order
+	for _, p := range g.activePlayers {
+		t.Log(p.ID)
+	}
 }
 
 func TestCanRespectPosition(t *testing.T) {
@@ -86,53 +69,18 @@ func TestCanRespectPosition(t *testing.T) {
 
 func TestBalanceGroups(t *testing.T) {
 	g := newMonsterDYP()
-	all := []model.Player{
-		{
-			Model: gorm.Model{
-				ID: 1,
-			},
-			FirstName: "Player",
-			LastName:  "1",
-			Position:  model.PlayerPositionAll,
-		},
-		{
-			Model: gorm.Model{
-				ID: 2,
-			},
-			FirstName: "Player",
-			LastName:  "2",
-			Position:  model.PlayerPositionAll,
-		},
-		{
-			Model: gorm.Model{
-				ID: 3,
-			},
-			FirstName: "Player",
-			LastName:  "3",
-			Position:  model.PlayerPositionAll,
-		},
+	all := []model.EventPlayer{
+		newEventPlayer(1, model.PlayerPositionAll),
+		newEventPlayer(2, model.PlayerPositionAll),
+		newEventPlayer(3, model.PlayerPositionAll),
 	}
 
-	front := []model.Player{
-		{
-			Model: gorm.Model{
-				ID: 4,
-			},
-			FirstName: "Player",
-			LastName:  "4",
-			Position:  model.PlayerPositionFront,
-		},
+	front := []model.EventPlayer{
+		newEventPlayer(4, model.PlayerPositionFront),
 	}
 
-	back := []model.Player{
-		{
-			Model: gorm.Model{
-				ID: 5,
-			},
-			FirstName: "Player",
-			LastName:  "5",
-			Position:  model.PlayerPositionBack,
-		},
+	back := []model.EventPlayer{
+		newEventPlayer(5, model.PlayerPositionBack),
 	}
 	f, b := g.balanceGroups(all, front, back)
 	for _, item := range f {
@@ -156,7 +104,7 @@ func TestMonsterDYPWithPos(t *testing.T) {
 			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
 		}
 	}
-	for p, d := range g.activePlayerData {
+	for p, d := range g.playerData {
 		t.Log("ID:", p, "p:", d.Played, "w:", d.Weight, "f:", d.PlayedAsFront, "b:", d.PlayedAsBack)
 	}
 }
@@ -173,7 +121,7 @@ func TestMonsterDYPWithoutPos(t *testing.T) {
 			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
 		}
 	}
-	for p, d := range g.activePlayerData {
+	for p, d := range g.playerData {
 		t.Log("ID:", p, "p:", d.Played, "w:", d.Weight, "f:", d.PlayedAsFront, "b:", d.PlayedAsBack)
 	}
 }
@@ -191,7 +139,7 @@ func TestMonsterDYPWithPosMultipleTable(t *testing.T) {
 			t.Log(m.HomeTeam.Player1, m.HomeTeam.Player2, "vs", m.AwayTeam.Player1, m.AwayTeam.Player2, "at", m.TableIndex)
 		}
 	}
-	for p, d := range g.activePlayerData {
+	for p, d := range g.playerData {
 		t.Log("ID:", p, "p:", d.Played, "w:", d.Weight, "f:", d.PlayedAsFront, "b:", d.PlayedAsBack)
 	}
 }

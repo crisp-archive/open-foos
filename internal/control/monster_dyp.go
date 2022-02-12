@@ -17,20 +17,22 @@ import (
 type MonsterDYP struct {
 	ctx  context.Context
 	lock sync.RWMutex
+	m    *model.Model
 
 	event    model.Event
-	players  []model.Player
 	settings MonsterDYPSettings
 
-	curRound         uint
-	rounds           []model.Round
-	activePlayers    []model.Player
-	activePlayerData map[uint]MonsterDYPPlayerData
+	curRound      uint
+	rounds        []model.Round
+	activePlayers []model.EventPlayer
+	players       []model.EventPlayer
+	playerData    map[uint]MonsterDYPPlayerData
 
 	leaderboard model.Leaderboard
 	playerStats map[uint]model.PlayerStat
 
-	debug bool
+	debug  bool
+	dryRun bool
 }
 
 // MonsterDYPSettings .
@@ -49,43 +51,50 @@ type MonsterDYPPlayerData struct {
 	PlayedWith    map[uint]uint
 }
 
-// New create a new game context
-func (g *MonsterDYP) New(event model.Event) error {
+// Load loads a game context
+func (g *MonsterDYP) Load(event model.Event) error {
 	g.event = event
-	var settings MonsterDYPSettings
-	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &settings)
+	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &g.settings)
 	if err != nil {
-		// TODO: log
+		return err
 	}
-	g.settings = settings
 
 	g.lock.RLock()
 	defer g.lock.RUnlock()
-	g.activePlayers = g.event.Players
-	g.activePlayerData = make(map[uint]MonsterDYPPlayerData)
-	for _, p := range g.activePlayers {
-		var data MonsterDYPPlayerData
-		data.PlayedWith = make(map[uint]uint)
-		g.activePlayerData[p.ID] = data
+
+	// active players
+	for _, p := range g.event.EventPlayers {
+		g.players = append(g.players, p)
+		if p.Status == model.EventPlayerStatusOK {
+			g.activePlayers = append(g.activePlayers, p)
+		}
 	}
 	g.shufflePlayers()
-	g.curRound = 0
+
+	// load rounds
+	if len(g.event.Rounds) > 0 {
+		g.curRound = g.event.Rounds[len(g.event.Rounds)-1].Round
+	}
+
+	// load event player data
 	g.playerStats = make(map[uint]model.PlayerStat)
+	g.playerData = make(map[uint]MonsterDYPPlayerData)
+	if len(g.event.Data) > 0 {
+		err = json.Unmarshal([]byte(g.event.Data[len(g.event.Data)-1].Content), &g.playerData)
+		if err != nil {
+			return err
+		}
+	} else {
+		for _, p := range g.activePlayers {
+			var data MonsterDYPPlayerData
+			data.PlayedWith = make(map[uint]uint)
+			g.playerData[p.ID] = data
+		}
+	}
+
+	// random seed
 	rand.Seed(time.Now().UnixNano())
 
-	return nil
-}
-
-// Reload reload event data for settings' or players' changes
-func (g *MonsterDYP) Reload(event model.Event) error {
-	var settings MonsterDYPSettings
-	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &settings)
-	if err != nil {
-		// TODO: log
-	}
-	g.settings = settings
-
-	// TODO: load game data
 	return nil
 }
 
@@ -104,7 +113,13 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 		Round:   g.curRound,
 		Matches: []model.Match{},
 	}
-	// TODO: CreateRound()
+	// create a round
+	if !g.dryRun {
+		err := g.m.CreateRound(&round)
+		if err != nil {
+			return nil, err
+		}
+	}
 
 	// get matches
 	for i := 0; i < numOfMatches; i++ {
@@ -124,7 +139,12 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 
 	g.rounds = append(g.rounds, round)
 
-	// TODO: round.Save()
+	// save round
+	if !g.dryRun {
+		err := g.m.DB.Save(&round).Error
+		return &round, err
+	}
+
 	return &round, nil
 }
 
@@ -140,15 +160,15 @@ func (g *MonsterDYP) getNextMatch() *model.Match {
 	// find players
 	if g.settings.RespectPosition {
 		// group with roles
-		var almightyPlayers []model.Player
-		var frontPlayers []model.Player
-		var backPlayers []model.Player
+		var almightyPlayers []model.EventPlayer
+		var frontPlayers []model.EventPlayer
+		var backPlayers []model.EventPlayer
 		for _, player := range g.activePlayers {
-			if player.Position == model.PlayerPositionAll {
+			if player.Player.Position == model.PlayerPositionAll {
 				almightyPlayers = append(almightyPlayers, player)
-			} else if player.Position == model.PlayerPositionFront {
+			} else if player.Player.Position == model.PlayerPositionFront {
 				frontPlayers = append(frontPlayers, player)
-			} else if player.Position == model.PlayerPositionBack {
+			} else if player.Player.Position == model.PlayerPositionBack {
 				backPlayers = append(backPlayers, player)
 			}
 		}
@@ -159,11 +179,11 @@ func (g *MonsterDYP) getNextMatch() *model.Match {
 		}
 	}
 	// random pick players to make them player against each other with average times
-	match := g.balanceAndPick(g.activePlayers, []model.Player{}, []model.Player{})
+	match := g.balanceAndPick(g.activePlayers, []model.EventPlayer{}, []model.EventPlayer{})
 	return match
 }
 
-func (g *MonsterDYP) balanceAndPick(all, f, b []model.Player) *model.Match {
+func (g *MonsterDYP) balanceAndPick(all, f, b []model.EventPlayer) *model.Match {
 	// balancing balance
 	fronts, backs := g.balanceGroups(all, f, b)
 	// pick the least weight and good sequence player of each position
@@ -186,7 +206,7 @@ func canRespectPosition(all, front, back int) bool {
 	return all+front >= back && all+back >= front
 }
 
-func (g *MonsterDYP) balanceGroups(all, f, b []model.Player) (front []model.Player, back []model.Player) {
+func (g *MonsterDYP) balanceGroups(all, f, b []model.EventPlayer) (front []model.EventPlayer, back []model.EventPlayer) {
 	front = append(front, f...)
 	back = append(back, b...)
 	groupSize := (len(all) + len(f) + len(b)) / 2
@@ -199,10 +219,10 @@ func (g *MonsterDYP) balanceGroups(all, f, b []model.Player) (front []model.Play
 	return front, back
 }
 
-func (g *MonsterDYP) pickPlayers(players []model.Player) (model.Player, model.Player) {
+func (g *MonsterDYP) pickPlayers(players []model.EventPlayer) (model.EventPlayer, model.EventPlayer) {
 	sort.SliceStable(players, func(i, j int) bool {
-		data1 := g.activePlayerData[players[i].ID]
-		data2 := g.activePlayerData[players[j].ID]
+		data1 := g.playerData[players[i].ID]
+		data2 := g.playerData[players[j].ID]
 		if data1.Weight < data2.Weight {
 			return true
 		}
@@ -211,7 +231,7 @@ func (g *MonsterDYP) pickPlayers(players []model.Player) (model.Player, model.Pl
 	if g.debug {
 		var weights []string
 		for _, p := range players {
-			weights = append(weights, fmt.Sprintf("%d", g.activePlayerData[p.ID].Weight))
+			weights = append(weights, fmt.Sprintf("%d", g.playerData[p.ID].Weight))
 		}
 		fmt.Println(strings.Join(weights, ","))
 	}
@@ -226,37 +246,37 @@ func (g *MonsterDYP) play(t1, t2 model.Team) {
 	t1p2 := t1.Player2
 	t2p1 := t2.Player1
 	t2p2 := t2.Player2
-	if data, ok := g.activePlayerData[t1p1]; ok {
+	if data, ok := g.playerData[t1p1]; ok {
 		data.Played++
 		data.Weight++
 		data.PlayedAsFront++
 		data.PlayedWith[t2p1]++
 		data.PlayedWith[t2p2]++
-		g.activePlayerData[t1p1] = data
+		g.playerData[t1p1] = data
 	}
-	if data, ok := g.activePlayerData[t1p2]; ok {
+	if data, ok := g.playerData[t1p2]; ok {
 		data.Played++
 		data.Weight++
 		data.PlayedAsBack++
 		data.PlayedWith[t2p1]++
 		data.PlayedWith[t2p2]++
-		g.activePlayerData[t1p2] = data
+		g.playerData[t1p2] = data
 	}
-	if data, ok := g.activePlayerData[t2p1]; ok {
+	if data, ok := g.playerData[t2p1]; ok {
 		data.Played++
 		data.Weight++
 		data.PlayedAsFront++
 		data.PlayedWith[t1p1]++
 		data.PlayedWith[t1p2]++
-		g.activePlayerData[t2p1] = data
+		g.playerData[t2p1] = data
 	}
-	if data, ok := g.activePlayerData[t2p2]; ok {
+	if data, ok := g.playerData[t2p2]; ok {
 		data.Played++
 		data.Weight++
 		data.PlayedAsBack++
 		data.PlayedWith[t1p1]++
 		data.PlayedWith[t1p2]++
-		g.activePlayerData[t2p2] = data
+		g.playerData[t2p2] = data
 	}
 }
 
