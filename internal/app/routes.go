@@ -32,11 +32,17 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 		trn.POST("/", app.GinWrap(CreateEvent))
 		trn.POST("/:id", app.GinWrap(UpdateEvent))
 		trn.DELETE("/:id", app.GinWrap(DeleteEvent))
+		trn.GET("/:id")
 		trn.POST("/:id/nextRound")
 		trn.POST("/:id/finish")
 
 		match := trn.Group("/match")
 		match.POST("/:mid/submitResult")
 		match.POST("/:mid/reset")
+		match.POST("/:mid/cancel")
+
+		user := trn.Group("/user")
+		user.POST("/:uid/activate")
+		user.POST("/:uid/deactivate")
 	}
 }
