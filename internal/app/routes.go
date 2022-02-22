@@ -15,7 +15,7 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 	gob.Register(map[string]interface{}{})
 	store := cookie.NewStore([]byte("secret"))
 	r.Use(sessions.Sessions("auth-session", store))
-	authenticator, err := auth.New()
+	authenticator, err := auth.New(app.conf.Auth0)
 	if err != nil {
 		panic(err)
 	}

@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"os"
 
 	"github.com/crispgm/open-foos/internal/infra"
 	"github.com/crispgm/open-foos/internal/model"
@@ -24,7 +25,7 @@ func (app *Application) Init(confPath string) error {
 	var err error
 	app.path = confPath
 	app.logger = infra.NewLogger()
-	app.conf, err = infra.LoadConf(confPath)
+	app.conf, err = infra.LoadConf("./")
 	if err != nil {
 		return err
 	}

@@ -1,41 +1,61 @@
 package infra
 
 import (
-	"io/ioutil"
+	"os"
 
-	yaml "gopkg.in/yaml.v2"
+	"github.com/joho/godotenv"
 )
 
 // Conf open foos configuration
 type Conf struct {
-	HTTP HTTPConf `yaml:"http"`
-	DB   DBConf   `yaml:"db"`
+	HTTP  HTTPConf
+	DB    DBConf
+	Auth0 Auth0Conf
 }
 
 // HTTPConf .
 type HTTPConf struct {
-	Port string `yaml:"port"`
+	Port string
 }
 
 // DBConf .
 type DBConf struct {
-	Provider string `yaml:"provider"`
-	Host     string `yaml:"host"`
-	Name     string `yaml:"name"`
-	User     string `yaml:"user"`
-	Pass     string `yaml:"pass"`
+	Provider string
+	Host     string
+	Name     string
+	User     string
+	Pass     string
 }
 
-// LoadConf loads conf from path
+// Auth0Conf .
+type Auth0Conf struct {
+	Domain       string
+	ClientID     string
+	ClientSecret string
+	CallbackURL  string
+}
+
+// LoadConf loads conf from environment variables or dotenv
 func LoadConf(path string) (*Conf, error) {
-	yamlFile, err := ioutil.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	var conf Conf
-	err = yaml.Unmarshal(yamlFile, &conf)
-	if err != nil {
-		return nil, err
+	// try loading dotenv
+	_ = godotenv.Load(path + ".env")
+	conf := Conf{
+		HTTP: HTTPConf{
+			Port: os.Getenv("HTTP_PORT"),
+		},
+		DB: DBConf{
+			Provider: os.Getenv("DB_PROVIDER"),
+			Host:     os.Getenv("DB_HOST"),
+			Name:     os.Getenv("DB_NAME"),
+			User:     os.Getenv("DB_USER"),
+			Pass:     os.Getenv("DB_PASS"),
+		},
+		Auth0: Auth0Conf{
+			Domain:       "https://" + os.Getenv("AUTH0_DOMAIN") + "/",
+			ClientID:     os.Getenv("AUTH0_CLIENT_ID"),
+			ClientSecret: os.Getenv("AUTH0_CLIENT_SECRET"),
+			CallbackURL:  os.Getenv("AUTH0_CALLBACK_URL"),
+		},
 	}
 	return &conf, nil
 }
