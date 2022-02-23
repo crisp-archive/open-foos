@@ -1,8 +1,0 @@
-http:
-  port: :8080
-db:
-  provider: mysql
-  host: 127.0.0.1:3306
-  name: open_foos_dev
-  user: root
-  pass: 123
