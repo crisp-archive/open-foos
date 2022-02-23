@@ -2,7 +2,6 @@ package app
 
 import (
 	"net/http"
-	"os"
 
 	"github.com/crispgm/open-foos/internal/infra"
 	"github.com/crispgm/open-foos/internal/model"
