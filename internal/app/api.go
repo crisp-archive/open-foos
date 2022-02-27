@@ -24,7 +24,7 @@ func (app *Application) Init(confPath string) error {
 	var err error
 	app.path = confPath
 	app.logger = infra.NewLogger()
-	app.conf, err = infra.LoadConf(confPath)
+	app.conf, err = infra.LoadConf("./")
 	if err != nil {
 		return err
 	}

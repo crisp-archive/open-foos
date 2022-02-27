@@ -12,7 +12,7 @@ var (
 
 	// default port
 	port        = ":80"
-	defaultPath = "./conf/dev.yaml"
+	defaultPath = "./"
 )
 
 func main() {

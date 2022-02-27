@@ -7,7 +7,7 @@ import (
 )
 
 func TestLoadConf(t *testing.T) {
-	conf, err := LoadConf("../../conf/dev.yaml")
+	conf, err := LoadConf("../../")
 	if assert.NoError(t, err) {
 		assert.Equal(t, conf.HTTP.Port, ":8080")
 	}
