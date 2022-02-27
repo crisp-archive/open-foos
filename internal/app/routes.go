@@ -22,6 +22,7 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 	r.GET("/login", Login(authenticator))
 	r.GET("/callback", Callback(authenticator))
 	r.GET("/logout", Logout)
+	r.GET("/user", app.GinWrap(User))
 
 	// pages
 	r.GET("/", app.GinWrap(Index))
