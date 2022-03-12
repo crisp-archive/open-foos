@@ -1,8 +1,10 @@
 package app
 
 import (
+	"encoding/json"
 	"strconv"
 
+	"github.com/crispgm/open-foos/internal/control"
 	"github.com/crispgm/open-foos/internal/model"
 )
 
@@ -39,12 +41,27 @@ func CreateEvent(wr *WebRequest) {
 	event.CreatedBy = wr.user.ID
 	event.Owner = wr.user.ID
 	event.Status = model.EventStatusOK
+	// mode specific settings
+	if event.GameMode == model.MonsterDYP {
+		var settings control.MonsterDYPSettings
+		err := json.Unmarshal([]byte(event.ModeSpecificSettings), &settings)
+		if err != nil {
+			wr.Response.Message = err.Error()
+			return
+		}
+		s, err := json.Marshal(settings)
+		if err != nil {
+			wr.Response.Message = err.Error()
+			return
+		}
+		event.ModeSpecificSettings = string(s)
+	}
+	// save
 	err = model.NewModel(wr.db).CreateEvent(&event)
 	if err != nil {
 		wr.Response.Message = err.Error()
 		return
 	}
-	// TODO: mode specific logic
 	wr.Response.Data = event
 }
 
