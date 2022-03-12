@@ -14,7 +14,9 @@ type Match struct {
 	TableIndex uint
 	RefereeID  uint
 	HomeTeamID uint
+	HomeTeam   Team `gorm:"-"`
 	AwayTeamID uint
+	AwayTeam   Team `gorm:"-"`
 	Status     uint16
 	HomePoint  uint16
 	AwayPoint  uint16

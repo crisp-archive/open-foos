@@ -16,7 +16,7 @@ type Controller interface {
 	// for other events (elimination), it generates next stage.
 	NextRound() (*model.Round, error)
 	// Real-time statistics
-	Statistics() (model.Leaderboard, map[uint]model.PlayerStat)
+	Statistics() ([]model.PlayerStat, map[uint]model.PlayerStat)
 	// Finish game
 	// Final leaderboard and report
 	Finish()

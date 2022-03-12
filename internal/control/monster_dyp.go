@@ -28,18 +28,18 @@ type MonsterDYP struct {
 	players       []model.EventPlayer
 	playerData    map[uint]MonsterDYPPlayerData
 
-	leaderboard model.Leaderboard
+	leaderboard []model.PlayerStat
 	playerStats map[uint]model.PlayerStat
 
 	debug  bool
 	dryRun bool
 }
 
-// MonsterDYPSettings .
+// MonsterDYPSettings which implements ModeSetting interface
 type MonsterDYPSettings struct {
 	// this will take player position into consideration, and randomize based on that
 	// otherwise, it will make every players play against each other
-	RespectPosition bool
+	RespectPosition bool `json:"respectPosition"`
 }
 
 // MonsterDYPPlayerData .
@@ -277,7 +277,7 @@ func (g *MonsterDYP) play(t1, t2 model.Team) {
 }
 
 // Statistics of the event
-func (g *MonsterDYP) Statistics() (model.Leaderboard, map[uint]model.PlayerStat) {
+func (g *MonsterDYP) Statistics() ([]model.PlayerStat, map[uint]model.PlayerStat) {
 	return g.leaderboard, g.playerStats
 }
 
