@@ -13,8 +13,8 @@ type Match struct {
 	RoundID    uint
 	TableIndex uint
 	RefereeID  uint
-	HomeTeam   Team
-	AwayTeam   Team
+	HomeTeamID uint
+	AwayTeamID uint
 	Status     uint16
 	HomePoint  uint16
 	AwayPoint  uint16
@@ -39,12 +39,12 @@ func (m Match) IsFinished() bool {
 }
 
 // Winner get the winner
-func (m Match) Winner() *Team {
+func (m Match) Winner() *uint {
 	if m.IsFinished() {
 		if m.HomePoint > m.AwayPoint {
-			return &m.HomeTeam
+			return &m.HomeTeamID
 		} else if m.HomePoint < m.AwayPoint {
-			return &m.AwayTeam
+			return &m.AwayTeamID
 		}
 	}
 

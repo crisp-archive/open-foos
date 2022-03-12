@@ -12,8 +12,8 @@ type Play struct {
 
 	MatchID uint
 
-	HomeTeam   Team
-	AwayTeam   Team
+	HomeTeamID uint
+	AwayTeamID uint
 	Status     uint16
 	HomePoint  uint16
 	AwayPoint  uint16

@@ -31,8 +31,14 @@ func main() {
 		AutoMigrate(
 			&model.Organization{},
 			&model.Event{},
+			&model.EventData{},
 			&model.Player{},
 			&model.PlayerStat{},
+			&model.EventPlayer{},
+			&model.Team{},
+			&model.Round{},
+			&model.Play{},
+			&model.Match{},
 		)
 	if err != nil {
 		panic(err)

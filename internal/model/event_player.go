@@ -6,8 +6,10 @@ import "gorm.io/gorm"
 type EventPlayer struct {
 	gorm.Model
 
-	EventID uint
-	Player  Player
+	EventID  uint
+	Event    Event
+	PlayerID uint
+	Player   Player
 
 	Status uint8 `gorm:"status;not null" json:"status"`
 }
