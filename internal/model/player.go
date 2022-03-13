@@ -154,3 +154,18 @@ func (m *Model) ListPlayer(params ListPlayerParams) ([]Player, *Pagination, erro
 	}
 	return players, pagination, err
 }
+
+// GetPlayerParams .
+type GetPlayerParams struct {
+	ID uint
+}
+
+// GetPlayer .
+func (m *Model) GetPlayer(params GetPlayerParams) (*Player, error) {
+	var player Player
+	err := m.DB.Where("id = ?", params.ID).Take(&player).Error
+	if err != nil {
+		return nil, err
+	}
+	return &player, err
+}

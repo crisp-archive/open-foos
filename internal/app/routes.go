@@ -46,15 +46,22 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 	}
 
 	r.GET("/events", auth.IsAuthenticated, app.GinWrap(ListEvent))
-	trn := r.Group("/event", auth.IsAuthenticated)
+	event := r.Group("/event", auth.IsAuthenticated)
 	{
-		trn.POST("/", app.GinWrap(CreateEvent))
-		trn.POST("/:id", app.GinWrap(UpdateEvent))
-		trn.DELETE("/:id", app.GinWrap(DeleteEvent))
-		trn.POST("/:id/nextRound")
-		trn.POST("/:id/finish")
+		event.POST("/", app.GinWrap(CreateEvent))
+		event.POST("/:id", app.GinWrap(UpdateEvent))
+		event.DELETE("/:id", app.GinWrap(DeleteEvent))
+		// Event Players
+		event.POST("/:id/players", app.GinWrap(ListEventPlayers))
+		event.POST("/:id/player/:pid", app.GinWrap(CreateEventPlayer))
+		event.POST("/:id/player/:pid/activate", app.GinWrap(ActivateEventPlayer))
+		event.POST("/:id/player/:pid/deactivate", app.GinWrap(DeactivateEventPlayer))
+		event.DELETE("/:id/player/:pid", app.GinWrap(DeleteEventPlayer))
+		// Rounds
+		event.POST("/:id/nextRound", app.GinWrap(NextRound))
+		event.POST("/:id/finish", app.GinWrap(FinishEvent))
 
-		match := trn.Group("/match")
+		match := event.Group("/matches")
 		match.POST("/:mid/submitResult")
 		match.POST("/:mid/reset")
 	}
