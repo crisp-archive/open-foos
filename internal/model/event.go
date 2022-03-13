@@ -1,6 +1,8 @@
 package model
 
-import "gorm.io/gorm"
+import (
+	"gorm.io/gorm"
+)
 
 // Participants types
 const (
@@ -29,6 +31,7 @@ var EventParticipants = map[uint16][]uint8{
 const (
 	EventStatusOK uint8 = iota + 1
 	EventStatusDeleted
+	EventStatusFinished
 )
 
 // Event .
@@ -44,9 +47,9 @@ type Event struct {
 	Introduction string `binding:"max=128" gorm:"introduction;size:128;not null" json:"introduction"`
 	Location     string `binding:"max=256" gorm:"location;size:256;not null" json:"location"`
 
-	GameMode        uint16 `binding:"required,oneof=4" gorm:"game_mode;not null" json:"gameMode,string"`
-	GameType        uint8  `binding:"required,oneof=1 2" gorm:"game_type;not null" json:"gameType,string"`
-	ParticipantType uint8  `binding:"required,oneof=1 2 3" gorm:"participant_type;not null" json:"participantType,string"`
+	GameMode        uint16 `binding:"required,oneof=4" gorm:"game_mode;not null" json:"gameMode"`
+	GameType        uint8  `binding:"required,oneof=1 2" gorm:"game_type;not null" json:"gameType"`
+	ParticipantType uint8  `binding:"required,oneof=1 2 3" gorm:"participant_type;not null" json:"participantType"`
 
 	NumOfTable   uint16 `binding:"required,min=1,max=128" gorm:"num_of_table" json:"numOfTable"`
 	NumOfSets    uint16 `binding:"required,oneof=1 3 5 7 9 11 13 15" gorm:"num_of_sets" json:"numOfSets"` // odd number only
@@ -54,12 +57,11 @@ type Event struct {
 	PointForWin  uint16 `binding:"required" gorm:"point_for_win" json:"pointForWin"`
 	PointForDraw uint16 `gorm:"point_for_draw" json:"pointForDraw"` // if it is set to zero, it means no point for draw
 
-	ModeSpecificSettings string `gorm:"mode_specific_settings;type:text"`
+	ModeSpecificSettings string `binding:"-" gorm:"mode_specific_settings;type:text" json:"modeSpecificSettings"`
 
-	EventPlayers []EventPlayer
-	Rounds       []Round
-	Data         []EventData
-	Leaderboard  Leaderboard
+	EventPlayers []EventPlayer `json:"eventPlayers"`
+	Rounds       []Round       `json:"rounds"`
+	Data         []EventData   `json:"data"`
 }
 
 // Event Game Types
@@ -182,4 +184,42 @@ func (m *Model) ListEvent(params ListEventParams) ([]Event, *Pagination, error) 
 		pagination.NextFrom = events[0].ID
 	}
 	return events, pagination, err
+}
+
+// FinishEventParams .
+type FinishEventParams struct {
+	ID     uint
+	UserID uint
+}
+
+// FinishEvent .
+func (m *Model) FinishEvent(params FinishEventParams) error {
+	FinishedEvent := Event{}
+	err := m.DB.
+		Where("id = ?", params.ID).
+		Where("owner = ?", params.UserID).
+		Where("status = ?", EventStatusOK).
+		Take(&FinishedEvent).
+		Error
+	if err != nil {
+		return err
+	}
+	FinishedEvent.Status = EventStatusFinished
+	err = m.DB.Save(&FinishedEvent).Error
+	return err
+}
+
+// GetEventParams .
+type GetEventParams struct {
+	ID uint
+}
+
+// GetEvent .
+func (m *Model) GetEvent(params GetEventParams) (*Event, error) {
+	var event Event
+	err := m.DB.Where("id = ?", params.ID).Take(&event).Error
+	if err != nil {
+		return nil, err
+	}
+	return &event, err
 }
