@@ -8,6 +8,18 @@ import (
 	"github.com/crispgm/open-foos/internal/model"
 )
 
+// GetEvent .
+func GetEvent(wr *WebRequest) {
+	eventID, err := strconv.Atoi(wr.c.Param("id"))
+	params := model.GetEventParams{ID: uint(eventID)}
+	event, err := model.NewModel(wr.db).GetEvent(params)
+	if err != nil {
+		wr.Response.Message = err.Error()
+		return
+	}
+	wr.Response.Data = event
+}
+
 // ListEvent .
 func ListEvent(wr *WebRequest) {
 	var params model.ListEventParams
@@ -103,4 +115,43 @@ func DeleteEvent(wr *WebRequest) {
 		wr.Response.Message = err.Error()
 		return
 	}
+}
+
+// FinishEvent .
+func FinishEvent(wr *WebRequest) {
+	eventID, err := strconv.Atoi(wr.c.Param("id"))
+	if eventID <= 0 || err != nil {
+		wr.Response.Message = "Invalid Event ID"
+		return
+	}
+	var params model.FinishEventParams
+	params.ID = uint(eventID)
+	params.UserID = wr.user.ID
+	err = model.NewModel(wr.db).FinishEvent(params)
+	if err != nil {
+		wr.Response.Message = err.Error()
+		return
+	}
+}
+
+// NextRound .
+func NextRound(wr *WebRequest) {
+	eventID, err := strconv.Atoi(wr.c.Param("id"))
+	if eventID <= 0 || err != nil {
+		wr.Response.Message = "Invalid Event ID"
+		return
+	}
+	event, err := model.NewModel(wr.db).GetEvent(model.GetEventParams{ID: uint(eventID)})
+	if err != nil {
+		wr.Response.Message = "Get event failed"
+		return
+	}
+	ctrl := control.NewController(event.GameMode)
+	ctrl.Load(*event)
+	round, err := ctrl.NextRound()
+	if err != nil {
+		wr.Response.Message = err.Error()
+		return
+	}
+	wr.Response.Data = round
 }

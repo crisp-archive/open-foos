@@ -163,7 +163,7 @@ type GetPlayerParams struct {
 // GetPlayer .
 func (m *Model) GetPlayer(params GetPlayerParams) (*Player, error) {
 	var player Player
-	err := m.DB.Where("id = ?", params.ID).Take(&player).Error
+	err := m.DB.Where("id = ? AND status <> ?", params.ID, PlayerStatusDeleted).Take(&player).Error
 	if err != nil {
 		return nil, err
 	}

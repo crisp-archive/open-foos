@@ -6,9 +6,6 @@ import (
 	"github.com/crispgm/open-foos/internal/model"
 )
 
-// ListEventPlayers .
-func ListEventPlayers(wr *WebRequest) {}
-
 // CreateEventPlayer .
 func CreateEventPlayer(wr *WebRequest) {
 	eventID, err := strconv.Atoi(wr.c.Param("id"))

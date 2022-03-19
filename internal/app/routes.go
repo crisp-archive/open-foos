@@ -48,11 +48,12 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 	r.GET("/events", auth.IsAuthenticated, app.GinWrap(ListEvent))
 	event := r.Group("/event", auth.IsAuthenticated)
 	{
+		// Event info
+		event.GET("/:id", app.GinWrap(GetEvent))
 		event.POST("/", app.GinWrap(CreateEvent))
 		event.POST("/:id", app.GinWrap(UpdateEvent))
 		event.DELETE("/:id", app.GinWrap(DeleteEvent))
 		// Event Players
-		event.POST("/:id/players", app.GinWrap(ListEventPlayers))
 		event.POST("/:id/player/:pid", app.GinWrap(CreateEventPlayer))
 		event.POST("/:id/player/:pid/activate", app.GinWrap(ActivateEventPlayer))
 		event.POST("/:id/player/:pid/deactivate", app.GinWrap(DeactivateEventPlayer))
@@ -60,7 +61,7 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 		// Rounds
 		event.POST("/:id/nextRound", app.GinWrap(NextRound))
 		event.POST("/:id/finish", app.GinWrap(FinishEvent))
-
+		// Matches
 		match := event.Group("/matches")
 		match.POST("/:mid/submitResult")
 		match.POST("/:mid/reset")

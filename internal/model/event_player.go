@@ -11,8 +11,7 @@ type EventPlayer struct {
 	gorm.Model
 
 	EventID  uint `gorm:"event_id" json:"eventId"`
-	Event    Event
-	PlayerID uint `gorm:"playerId" json:"player_id"`
+	PlayerID uint `gorm:"player_id" json:"playerId"`
 	Player   Player
 
 	Status uint8 `gorm:"status;not null" json:"status,omitempty"`
