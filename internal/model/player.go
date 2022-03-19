@@ -20,8 +20,7 @@ type Player struct {
 	Location    string `binding:"max=256" form:"location" gorm:"location;size:256;not null" json:"location"`
 	Position    uint8  `binding:"required,oneof=1 2 3" form:"position" gorm:"position;not null" json:"position"`
 
-	Stats        []PlayerStat
-	EventPlayers []EventPlayer
+	Stats []PlayerStat
 }
 
 // Player positions

@@ -10,7 +10,7 @@ import (
 type Controller interface {
 	// Load a game
 	// Whenever it's created new or updated
-	Load(event model.Event) error
+	Load(m *model.Model, event model.Event) error
 	// Next round
 	// for multiple rounds events (e.g. MonsterDYP), it will generate next round with multiple matches.
 	// for other events (elimination), it generates next stage.

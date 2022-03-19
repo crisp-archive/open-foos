@@ -218,8 +218,8 @@ type GetEventParams struct {
 func (m *Model) GetEvent(params GetEventParams) (*Event, error) {
 	var event Event
 	err := m.DB.
-		Preload("EventPlayers", m.DB.Where("status <> ?", EventPlayerStatusDeleted)).
-		Preload("Rounds", m.DB.Where("status <> ?", RoundStatusDeleted)).
+		Preload("EventPlayers.Player", "status <> ?", EventPlayerStatusDeleted).
+		Preload("Rounds.Matches", "status <> ?", RoundStatusDeleted).
 		Preload("Data").
 		Where("id = ? AND status <> ?", params.ID, EventStatusDeleted).Take(&event).Error
 	if err != nil {

@@ -7,12 +7,12 @@ type Round struct {
 	gorm.Model
 
 	// belongs to an event
-	EventID uint
+	EventID uint  `json:"eventID"`
 	Status  uint8 `gorm:"status;not null" json:"status"`
 
-	Name    string
-	Round   uint
-	Matches []Match
+	Name    string  `json:"name"`
+	Round   uint    `json:"round"`
+	Matches []Match `json:"matches"`
 }
 
 // RoundStatus

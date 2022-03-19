@@ -10,21 +10,21 @@ import (
 type Match struct {
 	gorm.Model
 
-	RoundID    uint
-	TableIndex uint
-	RefereeID  uint
-	HomeTeamID uint
-	HomeTeam   Team `gorm:"-"`
-	AwayTeamID uint
-	AwayTeam   Team `gorm:"-"`
-	Status     uint16
-	HomePoint  uint16
-	AwayPoint  uint16
-	StartedAt  *time.Time
-	FinishedAt *time.Time
+	RoundID    uint       `json:"roundId"`
+	TableIndex uint       `json:"tableIndex"`
+	RefereeID  uint       `json:"refereeId"`
+	HomeTeamID uint       `json:"homeTeamId"`
+	HomeTeam   Team       `gorm:"-" json:"homeTeam"`
+	AwayTeamID uint       `json:"awayTeamId"`
+	AwayTeam   Team       `gorm:"-" json:"awayTeam"`
+	Status     uint16     `json:"status"`
+	HomePoint  uint16     `json:"homePoint"`
+	AwayPoint  uint16     `json:"awayPoint"`
+	StartedAt  *time.Time `json:"startedAt"`
+	FinishedAt *time.Time `json:"finishedAt"`
 
-	Predictions string
-	Plays       []Play
+	Predictions string `json:"predictions,omitempty"`
+	Plays       []Play `json:"plays,omitempty"`
 }
 
 // Match status
@@ -51,4 +51,9 @@ func (m Match) Winner() *uint {
 	}
 
 	return nil
+}
+
+// CreateMatches .
+func (m *Model) CreateMatches(matches []Match) error {
+	return m.DB.Create(&matches).Error
 }

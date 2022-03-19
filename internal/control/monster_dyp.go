@@ -52,7 +52,8 @@ type MonsterDYPPlayerData struct {
 }
 
 // Load loads a game context
-func (g *MonsterDYP) Load(event model.Event) error {
+func (g *MonsterDYP) Load(m *model.Model, event model.Event) error {
+	g.m = m
 	g.event = event
 	err := json.Unmarshal([]byte(event.ModeSpecificSettings), &g.settings)
 	if err != nil {
@@ -109,6 +110,8 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 
 	g.curRound++
 	round := model.Round{
+		EventID: g.event.ID,
+		Status:  model.RoundStatusOK,
 		Name:    fmt.Sprintf("Round #%d", g.curRound),
 		Round:   g.curRound,
 		Matches: []model.Match{},
@@ -124,20 +127,22 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 		g.play(match.HomeTeam, match.AwayTeam)
 	}
 
-	// assign tables
-	numOfTables := int(g.event.NumOfTable)
-	for i := range round.Matches {
-		round.Matches[i].TableIndex = uint(i % numOfTables)
-	}
-
-	g.rounds = append(g.rounds, round)
-
 	// save round
+	g.rounds = append(g.rounds, round)
 	if !g.dryRun {
 		err := g.m.CreateRound(&round)
 		if err != nil {
 			return nil, err
 		}
+		// assign tables
+		numOfTables := int(g.event.NumOfTable)
+		for idx := range round.Matches {
+			round.Matches[idx].ID = 0
+			round.Matches[idx].TableIndex = uint(idx % numOfTables)
+			round.Matches[idx].RoundID = round.ID
+			// TODO: predict
+		}
+		err = g.m.CreateMatches(round.Matches)
 		return &round, err
 	}
 
@@ -182,6 +187,9 @@ func (g *MonsterDYP) getNextMatch() *model.Match {
 func (g *MonsterDYP) balanceAndPick(all, f, b []model.EventPlayer) *model.Match {
 	// balancing balance
 	fronts, backs := g.balanceGroups(all, f, b)
+	if len(fronts) < 2 || len(backs) < 2 {
+		return nil
+	}
 	// pick the least weight and good sequence player of each position
 	p1, p3 := g.pickPlayers(fronts)
 	p2, p4 := g.pickPlayers(backs)

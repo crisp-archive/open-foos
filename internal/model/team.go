@@ -6,11 +6,11 @@ import "gorm.io/gorm"
 type Team struct {
 	gorm.Model
 
-	TeamType        uint8
-	ParticipantType uint8
-	EventID         uint
-	Player1         uint
-	Player2         uint
+	TeamType        uint8 `json:"teamType"`
+	ParticipantType uint8 `json:"participantType"`
+	EventID         uint  `json:"eventID"`
+	Player1         uint  `json:"player1"`
+	Player2         uint  `json:"player2"`
 }
 
 // Team Types

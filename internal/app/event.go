@@ -147,7 +147,7 @@ func NextRound(wr *WebRequest) {
 		return
 	}
 	ctrl := control.NewController(event.GameMode)
-	ctrl.Load(*event)
+	ctrl.Load(model.NewModel(wr.db), *event)
 	round, err := ctrl.NextRound()
 	if err != nil {
 		wr.Response.Message = err.Error()
