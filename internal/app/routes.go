@@ -18,7 +18,7 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 	r.Use(sessions.Sessions("auth-session", store))
 	authenticator, err := auth.New(app.conf.Auth0)
 	if err != nil {
-		// panic(err)
+		panic(err)
 	}
 	r.GET("/login", Login(authenticator))
 	r.GET("/callback", Callback(authenticator))
