@@ -140,7 +140,6 @@ func (g *MonsterDYP) NextRound() (*model.Round, error) {
 			round.Matches[idx].ID = 0
 			round.Matches[idx].TableIndex = uint(idx % numOfTables)
 			round.Matches[idx].RoundID = round.ID
-			// TODO: predict
 		}
 		err = g.m.CreateMatches(round.Matches)
 		return &round, err

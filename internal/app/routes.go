@@ -53,6 +53,7 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 		event.POST("/", app.GinWrap(CreateEvent))
 		event.POST("/:id", app.GinWrap(UpdateEvent))
 		event.DELETE("/:id", app.GinWrap(DeleteEvent))
+		event.POST("/:id/finish", app.GinWrap(FinishEvent))
 		// Event Players
 		event.POST("/:id/player/:pid", app.GinWrap(CreateEventPlayer))
 		event.POST("/:id/player/:pid/activate", app.GinWrap(ActivateEventPlayer))
@@ -60,7 +61,6 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 		event.DELETE("/:id/player/:pid", app.GinWrap(DeleteEventPlayer))
 		// Rounds
 		event.POST("/:id/nextRound", app.GinWrap(NextRound))
-		event.POST("/:id/finish", app.GinWrap(FinishEvent))
 		// Matches
 		match := event.Group("/matches")
 		match.POST("/:mid/submitResult")

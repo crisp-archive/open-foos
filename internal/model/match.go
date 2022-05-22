@@ -55,5 +55,6 @@ func (m Match) Winner() *uint {
 
 // CreateMatches .
 func (m *Model) CreateMatches(matches []Match) error {
+	// TODO: predict
 	return m.DB.Create(&matches).Error
 }
