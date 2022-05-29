@@ -48,7 +48,7 @@ h3 {
 
   i {
     top: calc(50% - 25px);
-    left: -26px;
+    left: -4px;
     position: absolute;
     border: 1px solid var(--color-border);
     background: var(--color-background);
