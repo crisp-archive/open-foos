@@ -6,6 +6,7 @@ import (
 	"github.com/crispgm/open-foos/internal/auth"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
+	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
 )
 
@@ -24,11 +25,9 @@ func (app *Application) LoadRoutes(r *gin.Engine) {
 	r.GET("/logout", Logout)
 	r.GET("/user", app.GinWrap(User))
 
-	// pages
-	r.GET("/", app.GinWrap(Index))
-	r.GET("/index", app.GinWrap(Index))
-	r.GET("/about", app.GinWrap(About))
-
+	// static
+	r.Use(static.Serve("/", static.LocalFile("./frontend/dist", true)))
+	// APIs
 	r.GET("/organizations", auth.IsAuthenticated, app.GinWrap(ListOrganization))
 	org := r.Group("/organization", auth.IsAuthenticated)
 	{
